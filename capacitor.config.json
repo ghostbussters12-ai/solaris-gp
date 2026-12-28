@@ -1,0 +1,13 @@
+{
+  "appId": "com.solarisgp.game",
+  "appName": "SOLARIS GP",
+  "webDir": "dist",
+  "backgroundColor": "#0c101a",
+  "android": {
+    "backgroundColor": "#0c101a",
+    "allowMixedContent": true
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

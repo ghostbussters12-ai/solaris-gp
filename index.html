@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>SOLARIS GP — 3D Racing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Subtle screen vignette & speed-line overlay -->
+      <div id="speed-lines"></div>
+      <div id="damage-flash"></div>
+
+      <!-- TITLE / GARAGE OVERLAY -->
+      <div id="menu-overlay" class="overlay">
+        <header class="brand-header">
+          <div class="brand-badge">3D GRAND PRIX</div>
+          <h1 class="brand-title">SOLARIS<span>GP</span></h1>
+          <p class="brand-sub">ARCADE CIRCUIT RACING</p>
+        </header>
+
+        <div class="menu-dock">
+          <div class="dock-tabs">
+            <button id="tab-setup" class="dock-tab active">RACE SETUP</button>
+            <button id="tab-mods" class="dock-tab">GARAGE / MODS</button>
+            <button id="tab-missions" class="dock-tab">MISSIONS <span id="tab-credits" class="credits-chip">$0</span></button>
+            <button id="tab-online" class="dock-tab">ONLINE <span id="tab-net-dot" class="net-dot"></span></button>
+          </div>
+
+          <div id="panel-setup" class="dock-panel">
+            <div class="selector-group">
+              <span class="selector-label">MODE</span>
+              <div id="mode-selector" class="pill-row compact-pills">
+                <button class="pill-btn active" data-mode="race">RACE (8)</button>
+                <button class="pill-btn" data-mode="cup">CUP (5R)</button>
+                <button class="pill-btn" data-mode="elimination">KNOCKOUT</button>
+                <button class="pill-btn" data-mode="drift">DRIFT</button>
+                <button class="pill-btn" data-mode="practice">PRACTICE</button>
+                <button class="pill-btn" data-mode="stunt">STUNT PARK</button>
+                <button class="pill-btn" data-mode="infinite">ENDLESS ROAD</button>
+                <button class="pill-btn" data-mode="split">2P SPLIT</button>
+              </div>
+            </div>
+
+            <div class="selector-group">
+              <span class="selector-label">CIRCUIT</span>
+              <div id="track-selector" class="pill-row"></div>
+            </div>
+
+            <div class="selector-group compact-row">
+              <span class="selector-label">OPTS</span>
+              <div class="pill-row compact-pills">
+                <button id="btn-reverse" class="pill-btn sm-pill">DIR: NORMAL</button>
+                <button id="btn-weather" class="pill-btn sm-pill">WX: DRY</button>
+                <button id="btn-damage-mode" class="pill-btn sm-pill">DMG: ARCADE</button>
+                <button id="btn-racing-line" class="pill-btn sm-pill">LINE: OFF</button>
+                <button id="btn-gears" class="pill-btn sm-pill">GEAR: AUTO</button>
+                <button id="btn-stunt-ai" class="pill-btn sm-pill active">STUNT AI: ON</button>
+              </div>
+            </div>
+
+            <div class="selector-group">
+              <span class="selector-label">TIME</span>
+              <div id="tod-selector" class="pill-row compact-pills">
+                <button class="pill-btn sm-pill active" data-tod="auto">AUTO</button>
+                <button class="pill-btn sm-pill" data-tod="dawn">DAWN</button>
+                <button class="pill-btn sm-pill" data-tod="noon">NOON</button>
+                <button class="pill-btn sm-pill" data-tod="sunset">SUNSET</button>
+                <button class="pill-btn sm-pill" data-tod="night">NIGHT</button>
+              </div>
+            </div>
+
+            <div class="selector-group">
+              <span class="selector-label">AI LEVEL</span>
+              <div id="diff-selector" class="pill-row"></div>
+            </div>
+
+            <div class="selector-group">
+              <span class="selector-label">GRAPHICS</span>
+              <div id="gfx-selector" class="pill-row">
+                <button class="pill-btn active" data-gfx="ultra">ULTRA FX</button>
+                <button class="pill-btn" data-gfx="balanced">BALANCED</button>
+              </div>
+              <span class="gfx-tags">CSM • POM • FLAKE • CUBE REFLECT • SSS • RIPPLES • GOD RAYS</span>
+            </div>
+          </div>
+
+          <div id="panel-mods" class="dock-panel hidden">
+            <div class="selector-group">
+              <span class="selector-label">MACHINE</span>
+              <div id="car-selector" class="pill-row"></div>
+            </div>
+
+            <div class="mods-grid">
+              <div class="mod-row">
+                <span class="selector-label">ENGINE</span>
+                <div id="mod-engine" class="pill-row compact-pills"></div>
+              </div>
+              <div class="mod-row">
+                <span class="selector-label">TIRES</span>
+                <div id="mod-tires" class="pill-row compact-pills"></div>
+              </div>
+              <div class="mod-row">
+                <span class="selector-label">NITRO / AERO</span>
+                <div id="mod-aero" class="pill-row compact-pills"></div>
+              </div>
+              <div class="mod-row">
+                <span class="selector-label">BRAKES / ARMOR</span>
+                <div id="mod-brakes" class="pill-row compact-pills"></div>
+              </div>
+              <div class="mod-row">
+                <span class="selector-label">EXHAUST / ECU</span>
+                <div id="mod-exhaust" class="pill-row compact-pills"></div>
+              </div>
+            </div>
+
+            <div class="selector-group">
+              <span class="selector-label">PAINT</span>
+              <div id="mod-paint" class="swatch-row"></div>
+            </div>
+
+            <div class="mods-grid two-col">
+              <div class="mod-row">
+                <span class="selector-label">WING</span>
+                <div id="mod-wing" class="pill-row compact-pills"></div>
+              </div>
+              <div class="mod-row">
+                <span class="selector-label">RIMS</span>
+                <div id="mod-rims" class="pill-row compact-pills"></div>
+              </div>
+              <div class="mod-row">
+                <span class="selector-label">UNDERGLOW</span>
+                <div id="mod-underglow" class="pill-row compact-pills"></div>
+              </div>
+              <div class="mod-row">
+                <span class="selector-label">CALIPERS</span>
+                <div id="mod-calipers" class="pill-row compact-pills"></div>
+              </div>
+              <div class="mod-row">
+                <span class="selector-label">FINISH</span>
+                <div id="mod-finish" class="pill-row compact-pills"></div>
+              </div>
+              <div class="mod-row">
+                <span class="selector-label">STRIPES</span>
+                <div id="mod-stripes" class="pill-row compact-pills"></div>
+              </div>
+              <div class="mod-row">
+                <span class="selector-label">SUNSTRIP</span>
+                <div id="mod-sunstrip" class="pill-row compact-pills"></div>
+              </div>
+              <div class="mod-row">
+                <span class="selector-label">NUMBER</span>
+                <input id="mod-number" class="num-input" type="text" maxlength="2" placeholder="01" />
+              </div>
+            </div>
+            <div id="shop-msg" class="shop-msg hidden"></div>
+          </div>
+
+          <div id="panel-missions" class="dock-panel hidden">
+            <div class="missions-header">
+              <span>CREDITS: <b id="missions-credits">$0</b></span>
+              <span>BEST COMBO: <b id="missions-best-score">0</b> PTS</span>
+            </div>
+            <div id="missions-list" class="missions-list"></div>
+          </div>
+
+          <div id="panel-online" class="dock-panel hidden">
+            <div class="online-grid">
+              <div class="online-row">
+                <input id="net-name" class="num-input online-input" type="text" maxlength="16" placeholder="YOUR NAME" value="DRIVER" />
+                <input id="net-url" class="num-input online-input url-input" type="text" placeholder="ws://localhost:8080" />
+                <button id="btn-net-connect" class="pill-btn sm-pill">CONNECT</button>
+              </div>
+              <div id="net-status" class="online-status">Offline — start `npm run server` or enter a live server URL.</div>
+              <div id="net-lobby-actions" class="online-row hidden">
+                <button id="btn-room-create" class="pill-btn sm-pill active">RACE ROOM</button>
+                <button id="btn-room-endless" class="pill-btn sm-pill active">ENDLESS ROAD ROOM</button>
+                <input id="net-room-code" class="num-input code-input" type="text" maxlength="5" placeholder="CODE" />
+                <button id="btn-room-join" class="pill-btn sm-pill">JOIN</button>
+              </div>
+              <div id="net-room-view" class="room-box hidden">
+                <div class="room-head">
+                  <span>ROOM <b id="room-code-label">----</b> • <small id="room-ping">-- ms</small></span>
+                  <button id="btn-room-leave" class="pill-btn sm-pill">LEAVE</button>
+                </div>
+                <div id="room-players" class="room-players"></div>
+                <div class="online-row">
+                  <button id="btn-room-ready" class="pill-btn sm-pill">READY</button>
+                  <button id="btn-room-start" class="pill-btn sm-pill active hidden">START ONLINE RACE</button>
+                </div>
+              </div>
+              <div class="lb-box">
+                <div class="room-head">
+                  <span>GLOBAL TOP LAPS (<b id="lb-track-label">COASTAL</b>)</span>
+                  <button id="btn-lb-refresh" class="pill-btn sm-pill">REFRESH</button>
+                </div>
+                <div id="lb-list" class="lb-list">Connect to view global leaderboard.</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="car-stats" class="car-stats"></div>
+
+          <div class="menu-actions">
+            <button id="btn-race" class="btn-primary">
+              <span id="btn-race-label">RACE</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            </button>
+            <button id="btn-buy-car" class="btn-buy hidden">BUY CAR</button>
+            <div id="best-lap-pill" class="best-lap-pill">BEST LAP — <span>--:--.---</span></div>
+          </div>
+
+          <div class="controls-strip">
+            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Arrows Drive</span>
+            <span><kbd>SPACE</kbd> Drift</span>
+            <span><kbd>SHIFT</kbd> Nitro</span>
+            <span><kbd>C</kbd> Camera</span>
+            <span><kbd>F</kbd> Repair</span>
+            <span><kbd>R</kbd> Reset</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- COUNTDOWN OVERLAY -->
+      <div id="countdown-overlay" class="hidden">
+        <div id="countdown-lights" class="gantry-lights">
+          <span class="light-dot"></span>
+          <span class="light-dot"></span>
+          <span class="light-dot"></span>
+          <span class="light-dot"></span>
+          <span class="light-dot"></span>
+        </div>
+        <div id="countdown-text" class="countdown-text">3</div>
+      </div>
+
+      <!-- RACING HUD -->
+      <div id="hud-overlay" class="hidden">
+        <!-- Top Left: Position & Lap -->
+        <div class="hud-top-left">
+          <div id="hud-pos-card" class="hud-card pos-card">
+            <div class="pos-rank"><span id="hud-pos">1</span><small id="hud-pos-suffix">ST</small></div>
+            <div id="hud-pos-total" class="pos-total">/ 8</div>
+          </div>
+          <div id="hud-practice-card" class="hud-card practice-card hidden">
+            <span class="hud-label">MODE</span>
+            <span id="hud-mode-badge" class="practice-badge">PRACTICE</span>
+          </div>
+          <div class="hud-card lap-card">
+            <span class="hud-label">LAP <span id="hud-diff" class="hud-diff-badge">PRO</span></span>
+            <span class="hud-value"><b id="hud-lap">1</b><small id="hud-lap-total">/ 3</small></span>
+          </div>
+          <div id="hud-lap-history" class="hud-card lap-history hidden"></div>
+        </div>
+
+        <!-- Top Center: Timer + Live Callouts -->
+        <div class="hud-top-center">
+          <div class="hud-card timer-card">
+            <div id="hud-time" class="timer-main">00:00.00</div>
+            <div class="timer-sub">
+              <span>LAP <b id="hud-lap-time">00:00.00</b></span>
+              <span class="sep">•</span>
+              <span>BEST <b id="hud-best-lap">--:--.--</b></span>
+            </div>
+          </div>
+          <div id="hud-banner" class="hud-banner hidden"></div>
+          <div id="hud-sector" class="sector-pill hidden">S1 -0.24s</div>
+          <div id="hud-combo" class="combo-pill hidden">
+            <b id="combo-pts">0</b>
+            <span id="combo-mult">×1</span>
+          </div>
+          <div id="hud-slipstream" class="slipstream-pill hidden">» SLIPSTREAM</div>
+          <div id="hud-wrong-way" class="wrong-way hidden">↺ WRONG WAY</div>
+        </div>
+
+        <!-- Top Right: Minimap + Mini Controls -->
+        <div class="hud-top-right">
+          <div class="minimap-wrap">
+            <canvas id="minimap-canvas" width="164" height="164"></canvas>
+            <div id="hud-track-name" class="minimap-label">COASTAL SUNSET</div>
+          </div>
+          <div class="hud-icon-bar">
+            <button id="btn-cam" class="icon-btn" title="Camera (C)">CAM</button>
+            <button id="btn-mute" class="icon-btn" title="Audio (M)">SFX</button>
+            <button id="btn-pause" class="icon-btn" title="Pause (Esc)">❚❚</button>
+          </div>
+        </div>
+
+        <!-- Bottom Left: Drift Charge + Compact Key Hints -->
+        <div class="hud-bottom-left">
+          <div id="hud-mission-pill" class="hud-card mission-pill hidden">
+            <div class="mp-top"><span id="mp-title">MISSION</span><b id="mp-prog">0/0</b></div>
+            <div class="mp-bar"><div id="mp-fill"></div></div>
+          </div>
+          <div id="drift-meter" class="drift-meter hidden">
+            <span id="drift-label">DRIFT</span>
+            <div class="drift-bar"><div id="drift-fill"></div></div>
+          </div>
+          <div class="hud-hints">
+            <span><kbd>SPACE</kbd> DRIFT</span>
+            <span><kbd>SHIFT</kbd> NITRO</span>
+            <span><kbd>B</kbd> LOOK BACK</span>
+            <span><kbd>V</kbd> PHOTO</span>
+            <span><kbd>H</kbd> HORN</span>
+            <span><kbd>C</kbd> CAM</span>
+            <span><kbd>F</kbd> REPAIR</span>
+            <span><kbd>Z</kbd> REWIND</span>
+            <span><kbd>L</kbd> LINE</span>
+            <span><kbd>U</kbd> HUD</span>
+            <span><kbd>R</kbd> RESET</span>
+          </div>
+        </div>
+
+        <!-- Bottom Right: Tachometer + Speed + Nitro -->
+        <div class="hud-bottom-right">
+          <button id="btn-repair" class="dmg-wrap" type="button" title="Repair chassis (F)">
+            <span class="dmg-label"><span id="hud-dmg-title">CHASSIS</span> <b id="hud-dmg-pct">100%</b></span>
+            <div class="dmg-bar"><div id="dmg-fill"></div></div>
+            <span id="repair-hint" class="repair-hint hidden">[F] REPAIR</span>
+          </button>
+          <div class="nitro-wrap">
+            <span class="nitro-label">NITRO</span>
+            <div class="nitro-bar"><div id="nitro-fill"></div></div>
+          </div>
+          <div class="speedo-card">
+            <svg class="speedo-svg" viewBox="0 0 180 124">
+              <defs>
+                <linearGradient id="rpmGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#22d3ee" />
+                  <stop offset="65%" stop-color="#fbbf24" />
+                  <stop offset="100%" stop-color="#ff3355" />
+                </linearGradient>
+              </defs>
+              <path class="rpm-bg" d="M 22 108 A 70 70 0 1 1 158 108" />
+              <path id="rpm-arc" class="rpm-fill" d="M 22 108 A 70 70 0 1 1 158 108" />
+            </svg>
+            <div class="speedo-center">
+              <div id="hud-speed" class="speed-num">0</div>
+              <div class="speed-unit">KM/H</div>
+            </div>
+            <div id="hud-gear" class="gear-badge">1</div>
+          </div>
+        </div>
+
+        <!-- Touch Controls (shown only on coarse pointers / narrow touch devices) -->
+        <div id="touch-controls" class="hidden">
+          <div class="touch-left">
+            <button data-touch="left" class="touch-btn">◀</button>
+            <button data-touch="right" class="touch-btn">▶</button>
+          </div>
+          <div class="touch-right">
+            <button data-touch="drift" class="touch-btn touch-sm">DRIFT</button>
+            <button data-touch="nitro" class="touch-btn touch-sm">NITRO</button>
+            <button data-touch="brake" class="touch-btn touch-sm">BRK</button>
+            <button data-touch="throttle" class="touch-btn touch-gas">GAS</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAUSE OVERLAY -->
+      <div id="pause-overlay" class="overlay modal-overlay hidden">
+        <div class="modal-card">
+          <div class="modal-tag">RACE PAUSED</div>
+          <h2 class="modal-title">PAUSED</h2>
+          <div class="modal-actions">
+            <button id="btn-resume" class="btn-primary">RESUME</button>
+            <button id="btn-restart-pause" class="btn-secondary">RESTART RACE</button>
+            <button id="btn-toggle-gfx" class="btn-secondary">FX: ULTRA</button>
+            <button id="btn-menu-pause" class="btn-ghost">GARAGE / TRACKS</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FINISH / STANDINGS OVERLAY -->
+      <div id="finish-overlay" class="overlay modal-overlay hidden">
+        <div class="modal-card finish-card">
+          <div id="finish-badge" class="modal-tag">CHECKERED FLAG</div>
+          <h2 id="finish-headline" class="modal-title">1ST PLACE</h2>
+          <div id="finish-record" class="record-badge hidden">★ NEW TRACK RECORD</div>
+          <div id="standings-table" class="standings-table"></div>
+          <div class="modal-actions row-actions">
+            <button id="btn-next-cup" class="btn-primary hidden">NEXT ROUND</button>
+            <button id="btn-race-again" class="btn-primary">RACE AGAIN</button>
+            <button id="btn-next-track" class="btn-secondary">NEXT CIRCUIT</button>
+            <button id="btn-finish-menu" class="btn-ghost">GARAGE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2P SPLIT-SCREEN DIVIDER -->
+      <div id="split-divider" class="hidden">
+        <span class="p1-tag">P1 • WASD</span>
+        <span class="p2-tag">P2 • ARROWS</span>
+      </div>
+
+      <!-- INTERACTIVE ORBIT PHOTO MODE TOOLBAR -->
+      <div id="photo-toolbar" class="photo-toolbar hidden">
+        <span class="pt-title">PHOTO MODE</span>
+        <label>FOV <input id="ph-fov" type="range" min="28" max="90" value="56" /></label>
+        <label>EXP <input id="ph-exp" type="range" min="0.5" max="1.8" step="0.05" value="1.06" /></label>
+        <label>TILT <input id="ph-tilt" type="range" min="-0.35" max="0.35" step="0.02" value="0" /></label>
+        <button id="btn-ph-reset" class="icon-btn">RESET</button>
+        <button id="btn-ph-snap" class="icon-btn snap-btn">CAPTURE PNG</button>
+        <button id="btn-ph-exit" class="icon-btn">EXIT (V)</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
